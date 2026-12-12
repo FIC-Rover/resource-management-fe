@@ -1,8 +1,11 @@
+import { accessToken } from '../auth/keycloak'
 import type { Department, Project, User, UserInput } from '../types'
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
 const messages: Record<number, string> = {
+  401: 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.',
+  403: 'Bạn không có quyền thực hiện thao tác này.',
   400: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại các trường.',
   404: 'Dữ liệu không còn tồn tại. Vui lòng tải lại danh sách.',
   409: 'Dữ liệu bị trùng hoặc vẫn đang được sử dụng.',
@@ -14,11 +17,12 @@ const reasons: Record<string, string> = {
   'Department still has users.': 'Phòng ban vẫn còn nhân sự nên chưa thể xóa.',
 }
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = await accessToken()
   let response: Response
   try {
     response = await fetch(`${baseUrl}${path}`, {
       ...options,
-      headers: { ...options.headers, ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { ...options.headers, Authorization: `Bearer ${token}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
     })
   }
   catch (error) {
@@ -33,10 +37,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
   if (response.status === 204)
     return undefined as T
+  const body = await response.text()
+  if (!body) return undefined as T
   if (!response.headers.get('content-type')?.includes('json')) {
     throw new Error('Chưa kết nối đúng API. Vui lòng kiểm tra cấu hình máy chủ.')
   }
-  return response.json() as Promise<T>
+  return JSON.parse(body) as T
 }
 // BE returns arrays without a total count. Read every page for complete lists.
 async function list<T>(path: string, signal?: AbortSignal): Promise<T[]> {

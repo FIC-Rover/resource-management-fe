@@ -1,3 +1,4 @@
+import { canManage } from '../auth/keycloak'
 import { useCallback, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Avatar, EmptyState, ErrorNotice, Loading, Modal, SearchField } from '../components/ui'
@@ -24,7 +25,7 @@ export function ProjectMembers({ project, users, departments, onClose, onChange 
   const list = (tab === 'members' ? members || [] : available).filter((user) => matches(query, user.fullName, user.email))
   const blocked = loading || busy !== null || !!error
   async function changeMember(user: User, add: boolean) {
-    if (blocked)
+    if (!canManage() || blocked)
       return
     setBusy(user.id)
     setMutationError('')
@@ -52,6 +53,7 @@ export function ProjectMembers({ project, users, departments, onClose, onChange 
       role="tablist"
       aria-label="Thành viên dự án"
       onKeyDown={(event) => {
+        if (!canManage()) return
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
         event.preventDefault()
         const next = event.key === 'Home' ? 'members' : event.key === 'End' ? 'available' : tab === 'members' ? 'available' : 'members'
@@ -72,7 +74,7 @@ export function ProjectMembers({ project, users, departments, onClose, onChange 
         Thành viên
         {members && <span>{members.length}</span>}
       </button>
-      <button
+      {canManage() && <button
         role="tab"
         id="available-tab"
         aria-controls="member-panel"
@@ -83,7 +85,7 @@ export function ProjectMembers({ project, users, departments, onClose, onChange 
       >
         <Icon name="plus" size={16} />
         Thêm nhân sự
-      </button>
+      </button>}
     </div>
     <div
       role="tabpanel"
@@ -103,14 +105,14 @@ export function ProjectMembers({ project, users, departments, onClose, onChange 
           <small>{user.email}</small>
           <span>{departments.find((department) => department.id === user.departmentId)?.name}</span>
         </div>
-        <button
+        {canManage() && <button
           className={`button small ${tab === 'available' ? 'mint' : ''}`}
           disabled={blocked}
           onClick={() => void changeMember(user, tab === 'available')}
         >
           {busy === user.id ? <span className="spinner" /> : <Icon name={tab === 'available' ? 'plus' : 'close'} size={15} />}
           {tab === 'available' ? 'Thêm' : 'Gỡ'}
-        </button>
+        </button>}
       </div>)}</div> : <EmptyState
         icon="users"
         title={query ? 'Không tìm thấy nhân sự' : tab === 'members' ? 'Dự án đang chờ đồng đội' : 'Đã thêm tất cả nhân sự'}

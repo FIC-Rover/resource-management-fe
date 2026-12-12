@@ -1,3 +1,4 @@
+import { canManage, keycloak, logout } from './auth/keycloak'
 import { useEffect, useState } from 'react'
 import { Icon } from './components/Icon'
 import type { IconName } from './components/Icon'
@@ -128,6 +129,8 @@ export default function App() {
         <div className="topbar-right">
           <span className="today">{new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</span>
           <span className="topbar-divider" />
+          <span>{keycloak.tokenParsed?.preferred_username} · {canManage() ? 'Admin' : 'Viewer'}</span>
+          <button className="text-button" onClick={() => void logout()}>Đăng xuất</button>
           <span className="workspace-avatar small-avatar" aria-label="FIC Workspace">F</span>
         </div>
       </header>

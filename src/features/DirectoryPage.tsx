@@ -1,3 +1,4 @@
+import { canManage } from '../auth/keycloak'
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Avatar, DeleteDialog, Editor, EmptyState, Pagination, SearchField } from '../components/ui'
@@ -37,10 +38,10 @@ export function DirectoryPage({ kind, items, users, departments, onChange }: Pro
         </h1>
         <p>{isDepartment ? 'Một tổ chức gọn gàng. Một đội ngũ gắn kết.' : 'Kết nối con người, xây dựng những điều ý nghĩa.'}</p>
       </div>
-      <button className="button primary" onClick={() => setEditing('new')}>
+      {canManage() && <button className="button primary" onClick={() => setEditing('new')}>
         <Icon name="plus" size={18} />
         {`Thêm ${label}`}
-      </button>
+      </button>}
     </div>
     <div className="directory-toolbar">
       <SearchField
@@ -81,10 +82,10 @@ export function DirectoryPage({ kind, items, users, departments, onChange }: Pro
             <span className="dot" />
             Phòng ban
           </span> : <button className="text-button" onClick={() => setSelected(item)}>
-            Quản lý thành viên
+            {canManage() ? 'Quản lý thành viên' : 'Xem thành viên'}
             <Icon name="arrow" size={16} />
           </button>}
-          <div className="row-actions">
+          {canManage() && <div className="row-actions">
             <button
               className="icon-button"
               aria-label={`Sửa ${item.name}`}
@@ -102,7 +103,7 @@ export function DirectoryPage({ kind, items, users, departments, onChange }: Pro
             >
               <Icon name="trash" size={17} />
             </button>
-          </div>
+          </div>}
         </div>
       </article>
     })}</div> : <section className="panel">
@@ -110,7 +111,7 @@ export function DirectoryPage({ kind, items, users, departments, onChange }: Pro
         icon={icon}
         title={query ? `Không tìm thấy ${label}` : `Tạo ${label} đầu tiên`}
         description={query ? 'Thử tìm kiếm bằng một từ khóa khác.' : `Bắt đầu bằng cách thêm ${label} cho tổ chức của bạn.`}
-        action={!query && <button className="button primary" onClick={() => setEditing('new')}>
+        action={canManage() && !query && <button className="button primary" onClick={() => setEditing('new')}>
           <Icon name="plus" size={17} />
           {`Thêm ${label}`}
         </button>}
@@ -122,7 +123,7 @@ export function DirectoryPage({ kind, items, users, departments, onChange }: Pro
       onChange={setPage}
     />
     {isDepartment && <p className="page-note">Chỉ có thể xóa phòng ban khi không còn nhân sự trực thuộc.</p>}
-    {editing && <Editor
+    {canManage() && editing && <Editor
       title={`${existing ? 'Chỉnh sửa' : 'Thêm'} ${label}`}
       description={`Một cái tên dễ nhận diện cho ${label} của bạn.`}
       onClose={() => setEditing(null)}
@@ -147,7 +148,7 @@ export function DirectoryPage({ kind, items, users, departments, onChange }: Pro
         <small>Tối đa 100 ký tự.</small>
       </label>
     </Editor>}
-    {deleting && <DeleteDialog
+    {canManage() && deleting && <DeleteDialog
       name={deleting.name}
       description={isDepartment ? 'Phòng ban này sẽ bị xóa khỏi tổ chức.' : 'Dự án và các liên kết thành viên sẽ bị xóa. Thông tin nhân sự vẫn được giữ lại.'}
       onClose={() => setDeleting(null)}

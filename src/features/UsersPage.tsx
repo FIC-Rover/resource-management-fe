@@ -1,3 +1,4 @@
+import { canManage } from '../auth/keycloak'
 import { useCallback, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { Avatar, DeleteDialog, Editor, EmptyState, ErrorNotice, Loading, Modal, Pagination, SearchField } from '../components/ui'
@@ -36,14 +37,14 @@ export function UsersPage({ users, departments, onChange }: Props) {
         </h1>
         <p>Mỗi thành viên, đúng phòng ban. Cùng nhau làm nên kết quả.</p>
       </div>
-      <button
+      {canManage() && <button
         className="button primary"
         onClick={() => setEditing('new')}
         disabled={!departments.length}
       >
         <Icon name="plus" size={18} />
         Thêm nhân sự
-      </button>
+      </button>}
     </div>
     {!departments.length && <div className="info-notice">
       <Icon name="building" />
@@ -96,7 +97,7 @@ export function UsersPage({ users, departments, onChange }: Props) {
               {String(user.id).padStart(3, '0')}
             </td>
             <td>
-              <div className="row-actions">
+              {canManage() && <div className="row-actions">
                 <button
                   className="icon-button"
                   title="Chỉnh sửa"
@@ -113,7 +114,7 @@ export function UsersPage({ users, departments, onChange }: Props) {
                 >
                   <Icon name="trash" size={17} />
                 </button>
-              </div>
+              </div>}
             </td>
           </tr>)}</tbody>
         </table>
@@ -128,7 +129,7 @@ export function UsersPage({ users, departments, onChange }: Props) {
         onChange={setPage}
       />
     </section>
-    {editing && <Editor
+    {canManage() && editing && <Editor
       title={existing ? 'Chỉnh sửa nhân sự' : 'Thêm nhân sự'}
       description="Thông tin rõ ràng để phối hợp dễ dàng hơn."
       onClose={() => setEditing(null)}
@@ -184,7 +185,7 @@ export function UsersPage({ users, departments, onChange }: Props) {
         <small>Phòng ban được gắn cố định khi tạo nhân sự.</small>
       </label>
     </Editor>}
-    {deleting && <DeleteDialog
+    {canManage() && deleting && <DeleteDialog
       name={deleting.fullName}
       description="Nhân sự sẽ được gỡ khỏi tất cả dự án đang tham gia."
       onClose={() => setDeleting(null)}
