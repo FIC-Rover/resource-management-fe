@@ -6,6 +6,7 @@ import { ErrorNotice, Loading } from './components/ui'
 import { DirectoryPage } from './features/DirectoryPage'
 import { OverviewPage } from './features/OverviewPage'
 import { UsersPage } from './features/UsersPage'
+import { ApiKeysPage } from './features/ApiKeysPage'
 import { useResource } from './hooks/useResource'
 import { loadWorkspace } from './lib/api'
 import type { View } from './types'
@@ -19,6 +20,7 @@ const navigation: {
   { id: 'users', label: 'Nhân sự', icon: 'users' },
   { id: 'departments', label: 'Phòng ban', icon: 'building' },
   { id: 'projects', label: 'Dự án', icon: 'folder' },
+  { id: 'api-keys', label: 'API Key', icon: 'key' },
 ]
 
 function currentView(): View {
@@ -65,7 +67,7 @@ export default function App() {
       <a
         className="brand"
         href="#overview"
-        aria-label="FIC Workspace — Tổng quan"
+        aria-label="FIC Workspace"
       >
         <span className="brand-mark">
           <Icon name="leaf" size={25} />
@@ -141,7 +143,7 @@ export default function App() {
       >
         <div className="content-meta">
           <span><span className="dot" />{`WORKSPACE / ${current.label.toLocaleUpperCase('vi-VN')}`}</span>
-          <button
+          {view !== 'api-keys' && <button
             className="text-button refresh-button"
             disabled={loading}
             onClick={refresh}
@@ -152,9 +154,9 @@ export default function App() {
               className={loading ? 'rotating' : ''}
             />
             {loading ? 'Đang cập nhật' : 'Làm mới'}
-          </button>
+          </button>}
         </div>
-        {error ? <section className="panel connection-error">
+        {view === 'api-keys' ? <ApiKeysPage onChange={setToast} /> : error ? <section className="panel connection-error">
           <ErrorNotice message={error} retry={refresh} />
           <p>Kiểm tra kết nối rồi tải lại để tiếp tục quản lý nguồn lực.</p>
         </section> : !data ? <Loading /> : <div aria-busy={loading}>

@@ -1,5 +1,5 @@
 import { accessToken } from '../auth/keycloak'
-import type { Department, Project, User, UserInput } from '../types'
+import type { CreatedOmniRouteKey, Department, OmniRouteKey, OmniRouteKeyInput, OmniRouteModel, Project, User, UserInput } from '../types'
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
@@ -15,6 +15,10 @@ const reasons: Record<string, string> = {
   'Department name already exists.': 'Tên phòng ban đã tồn tại.',
   'Project name already exists.': 'Tên dự án đã tồn tại.',
   'Department still has users.': 'Phòng ban vẫn còn nhân sự nên chưa thể xóa.',
+  'Key not found.': 'Key không còn tồn tại. Vui lòng tải lại danh sách.',
+  'External service request failed.': 'Không kết nối được OmniRoute. Vui lòng thử lại sau.',
+  'OmniRoute returned an invalid API key.': 'OmniRoute trả về key không hợp lệ. Vui lòng thử lại sau.',
+  'OmniRoute returned an invalid model list.': 'OmniRoute trả về danh sách model không hợp lệ. Vui lòng thử lại sau.',
 }
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = await accessToken()
@@ -70,6 +74,22 @@ function collection<T, Input>(path: string) {
 }
 
 export const api = {
+  omniRoute: {
+    models: (signal?: AbortSignal) => request<OmniRouteModel[]>('/omniroute/models', { signal }),
+    keys: (signal?: AbortSignal) => list<OmniRouteKey>('/omniroute/me/keys', signal),
+    allKeys: (signal?: AbortSignal) => list<OmniRouteKey>('/omniroute/keys', signal),
+    createKey: (data: OmniRouteKeyInput) => request<CreatedOmniRouteKey>('/omniroute/me/keys', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      cache: 'no-store',
+    }),
+    updateKey: (keyId: number, data: OmniRouteKeyInput) => request<OmniRouteKey>(`/omniroute/me/keys/${keyId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+    deleteKey: (keyId: number) => request<void>(`/omniroute/me/keys/${keyId}`, { method: 'DELETE' }),
+    deleteAnyKey: (keyId: number) => request<void>(`/omniroute/keys/${keyId}`, { method: 'DELETE' }),
+  },
   departments: collection<Department, { name: string }>('/departments'),
   projects: {
     ...collection<Project, { name: string }>('/projects'),
